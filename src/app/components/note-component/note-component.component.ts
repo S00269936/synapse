@@ -22,6 +22,8 @@ import { extractLinks,wikiCompletion,wikiLinks } from '../additionalServices/wik
 import { NoteApiService } from '../../services/api/note-api.service';
 import { NoteServiceService,WS_URL } from '../../services/notes/note-service.service';
 
+import { NoteModel } from '../../model/noteModel';
+
 //fun fn after 'ms' of quiet flush() runs it now if pending 
 //claude helped with this one 
 function debounce(fn:()=>void,ms:number){
@@ -104,10 +106,15 @@ private mount(id:string){
     });
 
     //this is to load the apiu and seed the y doc once the room has synced
-    const note$ = firstValueFrom(this.api.get(id));
+    //const note$ = firstValueFrom(this.api.get(id));
+
+    //updated to use number instead of string to macth note model
+    const note$ = firstValueFrom(this.api.get(Number(id))); 
+
     note$.catch(() => {}); //handled below; avoids early unhandled rejection
 //this is for the syncing of the notes and content, so it can be synced but also
 //pushed to the db.
+  let loadedNote: NoteModel | undefined; //declared outside of async
     const onSync = async (synced:boolean) =>{
       if(!synced) return;
       provider.off('sync',onSync);
@@ -116,12 +123,16 @@ private mount(id:string){
         //if this document isint a y doc then return
         if(this.ydoc !== ydoc) return;
         //else await this notes indexed by id, title and contnetn 
-        await this.notes.ensureIndexed({id,title:note.title,content:note.content});
+        loadedNote = note; //load the note passed from the api to the comp
+
+        //await this.notes.ensureIndexed({id,title:note.title,content:note.content});
+        //passes note from api instead making new object
+        await this.notes.ensureIndexed(note);
         if(this.ydoc !== ydoc) return;
          if (meta.get('seeded') || ytext.length > 0) return;  // if the room already has content 
          //using transact to insert the note and its content into the webpage.
          ydoc.transact(()=>{
-          ytext.insert(0,note.content);
+          ytext.insert(0,note.content ?? ''); //updated to allow for empty string
           meta.set('seeded',true);
          },'seed');
       }catch(e){
@@ -133,10 +144,19 @@ private mount(id:string){
 //save to the api + publish the links debounced etc 
    // ---- save to API + publish [[links]] (debounced) ----
    //this is the failures of the save, otherwise saving 
-      const save = debounce(
-        () => this.api.save(id, ytext.toString()).subscribe({ error: e => console.error('Save failed', e) }),
+      /*const save = debounce(
+        () => this.api.save(Number(id), note.title, ytext.toString(), note.keys ?? null
+      ).subscribe({ error: e => console.error('Save failed', e) }),
         1500,
-      );
+      );*/
+      //updated method:
+      const save = debounce(() => {
+        if (!loadedNote) return;
+        this.api.save(Number(id), loadedNote.title, ytext.toString(),loadedNote.keys ?? null
+        ).subscribe({
+          error: e => console.error('Save failed', e)
+        });
+      }, 1500);
 //this is publishing the links, extracting the text and pushing it to the ytext
       const publishLinks = debounce(
         () => this.notes.setLinks(id, extractLinks(ytext.toString())),
