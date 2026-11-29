@@ -3,11 +3,11 @@
 
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Note</mat-label>
-    <mat-select [value]="current()" (selectionChange)="open($event.value)">
-      @for (id of notes; track id) {
-        <mat-option [value]="id">Note {{ id }}</mat-option>
-      }
-    </mat-select>
+        <mat-select [value]="current()" (selectionChange)="open($event.value)">
+        @for (note of notes(); track note.noteId) {
+            <mat-option [value]="note.noteId">{{ note.title }}</mat-option>
+        }
+        </mat-select>
   </mat-form-field>
 
   <span style="flex: 1"></span>

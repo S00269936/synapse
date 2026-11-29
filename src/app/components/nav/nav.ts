@@ -8,6 +8,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatInputModule } from '@angular/material/input';
 import { User } from '../../services/user/user';
+import { NoteApiService } from '../../services/api/note-api.service';
+import { NoteModel } from '../../model/noteModel';
 
 @Component({
   selector: 'app-nav',
@@ -16,10 +18,12 @@ import { User } from '../../services/user/user';
 })
 export class Nav {
   private router = inject(Router);
+  private api = inject(NoteApiService)
   users = inject(User);
 
-  //hardcoded for now, can swap for api.getAll() later
-  notes = [1, 2, 3];
+
+  // fixed now shows name of note
+  notes = signal<NoteModel[]>([]);
 
   //keeps the dropdown in sync with the url (e.g. after clicking a [[link]])
   current = signal<number | null>(null);
@@ -31,6 +35,11 @@ export class Nav {
         const match = this.router.url.match(/\/note\/(\d+)/);
         this.current.set(match ? Number(match[1]) : null);
       });
+
+    this.api.getAll().subscribe({
+      next: notes => this.notes.set(notes),
+      error: e => console.error('Could not load notes', e)
+    });
   }
 
   open(id: number) {
