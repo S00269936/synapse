@@ -22,8 +22,7 @@ export class Nav {
   users = inject(User);
 
 
-  // fixed now shows name of note
-  notes = signal<NoteModel[]>([]);
+
 
   //keeps the dropdown in sync with the url (e.g. after clicking a [[link]])
   current = signal<number | null>(null);
@@ -45,7 +44,6 @@ export class Nav {
       }
     });
 
-    this.api.loadNotes();
   }
 
   open(id: number) {
