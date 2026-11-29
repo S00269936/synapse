@@ -1,1 +1,11 @@
-<p>nav works!</p>
+<mat-toolbar>
+  <span>Synapse</span>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Note</mat-label>
+    <mat-select [value]="current()" (selectionChange)="open($event.value)">
+      @for (id of notes; track id) {
+        <mat-option [value]="id">Note {{ id }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</mat-toolbar>
