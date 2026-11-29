@@ -1,6 +1,7 @@
-import { Injectable,inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NoteModel as ApiNote } from '../../model/noteModel';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -9,6 +10,17 @@ export class NoteApiService {
   //private base = '/api/notes'; // <- change to your API
 
   private base = 'http://34.240.140.12:5000/api/Notes'; //hosted api ec2
+
+  //the list of notes the dropdown shows
+  notes = signal<ApiNote[]>([]);
+
+  //get all notes from the api and update the list
+  loadNotes() {
+    this.getAll().subscribe({
+      next: notes => this.notes.set(notes),
+      error: e => console.error('Could not load notes', e)
+    });
+  }
 
   //getting the id of the doc that we pull into a new route.
   get(id: number) {
@@ -44,4 +56,6 @@ export class NoteApiService {
 delete(id: number) {
   return this.http.delete<void>(`${this.base}/${id}`);
 }
+
+
 }

@@ -18,7 +18,7 @@ import { NoteModel } from '../../model/noteModel';
 })
 export class Nav {
   private router = inject(Router);
-  private api = inject(NoteApiService)
+  api = inject(NoteApiService)
   users = inject(User);
 
 
@@ -40,9 +40,21 @@ export class Nav {
       next: notes => this.notes.set(notes),
       error: e => console.error('Could not load notes', e)
     });
+
+    this.api.loadNotes();
   }
 
   open(id: number) {
     this.router.navigate(['/note', id]);
+  }
+
+  //rename the selected note, keeping its content the same
+  rename(title: string) {
+    const id = this.current();
+    if (!id) return;
+    this.api.get(id).subscribe(note => {
+      this.api.save(id, title, note.content ?? '', note.keys ?? null)
+        .subscribe(() => this.api.loadNotes());
+    });
   }
 }

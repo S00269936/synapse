@@ -162,9 +162,19 @@ private mount(id:string){
         1500,
       );*/
       //updated method:
+      // const save = debounce(() => {
+      //   if (!loadedNote) return;
+      //   this.api.save(Number(id), loadedNote.title, ytext.toString(),loadedNote.keys ?? null
+      //   ).subscribe({
+      //     error: e => console.error('Save failed', e)
+      //   });
+      // }, 1500);
+
+// David here, had to change this slightly so it finds the new title and sends it separent from the rest of the note data.
       const save = debounce(() => {
         if (!loadedNote) return;
-        this.api.save(Number(id), loadedNote.title, ytext.toString(),loadedNote.keys ?? null
+        const title = this.api.notes().find(n => n.noteId === Number(id))?.title ?? loadedNote.title; // this finds the title separetly from the rest of the note :)
+        this.api.save(Number(id), title, ytext.toString(), loadedNote.keys ?? null
         ).subscribe({
           error: e => console.error('Save failed', e)
         });

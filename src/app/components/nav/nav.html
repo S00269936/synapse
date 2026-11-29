@@ -1,14 +1,20 @@
 <mat-toolbar>
   <span style="padding: 26px;">Synapse</span>
 
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Note</mat-label>
-        <mat-select [value]="current()" (selectionChange)="open($event.value)">
-        @for (note of notes(); track note.noteId) {
-            <mat-option [value]="note.noteId">{{ note.title }}</mat-option>
-        }
-        </mat-select>
-  </mat-form-field>
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Note</mat-label>
+  <mat-select [value]="current()" (selectionChange)="open($event.value)">
+    @for (note of api.notes(); track note.noteId) {
+      <mat-option [value]="note.noteId">{{ note.title }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Rename Note</mat-label>
+  <input matInput #titleInput>
+</mat-form-field>
+<button mat-button (click)="rename(titleInput.value)">Rename</button>
 
   <span style="flex: 1"></span>
 
