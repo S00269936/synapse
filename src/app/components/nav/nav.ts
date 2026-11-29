@@ -35,16 +35,7 @@ export class Nav {
         const match = this.router.url.match(/\/note\/(\d+)/);
         this.current.set(match ? Number(match[1]) : null);
       });
-
-    this.api.getAll().subscribe(notes => {
-      this.api.notes.set(notes);
-      //if the note in the url doesn't exist, go to the first one instead
-      const id = this.current();
-      if (notes.length > 0 && !notes.some(n => n.noteId === id)) { // checks if there are more than 1 note and if there is a note that you are trying to go to
-        this.router.navigate(['/note', notes[0].noteId]);
-      }
-    });
-
+  
     this.api.loadNotes();
   }
 

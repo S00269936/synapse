@@ -49,6 +49,7 @@ export class NoteApiService {
       title,
       content: '',
       keys: null //currently in the api, i have keys as a nullable type so we have the option to not link notes if needs
+      //post prototype, i (zac) plan to use keys to aid in creation of graph view and relationships between notes
     });
   }
 
