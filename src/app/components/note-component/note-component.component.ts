@@ -1,5 +1,5 @@
 //so this is all of the angular imports that I need to get 
-import { AfterViewInit,Component, ElementRef, NgZone, OnDestroy,viewChild,ViewChild } from '@angular/core';
+import { AfterViewInit,Component, ElementRef, NgZone, OnDestroy,viewChild,ViewChild,effect } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {Subscription,firstValueFrom } from 'rxjs';
 
@@ -21,7 +21,7 @@ import { livePreview,markDownStyle,wrapSelection } from '../additionalServices/l
 import { extractLinks,wikiCompletion,wikiLinks } from '../additionalServices/wikilinks/wikilinks';
 import { NoteApiService } from '../../services/api/note-api.service';
 import { NoteServiceService,WS_URL } from '../../services/notes/note-service.service';
-
+import { User } from '../../services/user/user';
 import { NoteModel } from '../../model/noteModel';
 
 //fun fn after 'ms' of quiet flush() runs it now if pending 
@@ -63,8 +63,19 @@ constructor(
   private router:Router,
   private route:ActivatedRoute,
   private notes:NoteServiceService,
-  private api:NoteApiService
-){}
+  private api:NoteApiService,
+  private users:User
+){
+  //whenever the name and colour changes in the nav it updates for everyone else
+  effect(() => {
+    const u = this.users.user();
+    this.provider?.awareness.setLocalStateField('user',{
+      name: u.name,
+      color: u.color,
+      colorLight: u.color,
+    });
+  });
+}
 
 //this is the initialisaiton method to subscribe to the api 
 ngAfterViewInit() {
@@ -97,12 +108,13 @@ private mount(id:string){
 //using codemirror in Ytext for realtime .md like code 
     const ytext = ydoc.getText('codemirror');
     const meta = ydoc.getMap('meta');
-//creating a new userfield -- david has a version of this where it asks your name 
-//then it binds that to the user. 
+
+  //changes so it gets what the user has already selected for color and name
+    const u = this.users.user();
     provider.awareness.setLocalStateField('user',{
-      name: 'User' + Math.floor(Math.random()*100),
-      color:'#30bced',
-      colorLight:'#30bced33',
+      name: u.name,
+      color: u.color,
+      colorLight: u.color
     });
 
     //this is to load the apiu and seed the y doc once the room has synced
