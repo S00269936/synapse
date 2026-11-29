@@ -36,9 +36,13 @@ export class Nav {
         this.current.set(match ? Number(match[1]) : null);
       });
 
-    this.api.getAll().subscribe({
-      next: notes => this.notes.set(notes),
-      error: e => console.error('Could not load notes', e)
+    this.api.getAll().subscribe(notes => {
+      this.api.notes.set(notes);
+      //if the note in the url doesn't exist, go to the first one instead
+      const id = this.current();
+      if (notes.length > 0 && !notes.some(n => n.noteId === id)) { // checks if there are more than 1 note and if there is a note that you are trying to go to
+        this.router.navigate(['/note', notes[0].noteId]);
+      }
     });
 
     this.api.loadNotes();
@@ -55,6 +59,30 @@ export class Nav {
     this.api.get(id).subscribe(note => {
       this.api.save(id, title, note.content ?? '', note.keys ?? null)
         .subscribe(() => this.api.loadNotes());
+    });
+  }
+
+  //delete
+  delete(id: number | null) {
+    if (!id) return;
+    if (!confirm('Are you sure you want to delete this note?')) return;
+    this.api.delete(id).subscribe({
+      next: () => {
+        //get the updated list, then move to a note that still exists
+        this.api.getAll().subscribe(notes => {
+          this.api.notes.set(notes);
+          if (notes.length > 0) {
+            this.router.navigate(['/note', notes[0].noteId]);
+          } else {
+            //no notes left so make a blank one
+            this.api.create('Untitled').subscribe(note => {
+              this.api.loadNotes();
+              this.router.navigate(['/note', note.noteId]);
+            });
+          }
+        });
+      },
+      error: e => console.error('Delete failed', e)
     });
   }
 }
